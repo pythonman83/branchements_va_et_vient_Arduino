@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- SEO de base -->
+    <title>Projet Arduino - LED et Boutons Poussoirs (Va-et-vient)</title>
+    <meta name="description" content="Présentation interactive du projet Arduino Uno R3 : LED contrôlée par deux boutons poussoirs (va-et-vient). Schéma de câblage, code Arduino, tests, anti-rebond et pistes d’amélioration. Par MODE 83, centre de formation numérique à Draguignan (Var) depuis 1990.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <link rel="canonical" href="https://exemple.com/projet-arduino-led-boutons-poussoirs">
+    <link rel="alternate" hreflang="fr" href="https://exemple.com/projet-arduino-led-boutons-poussoirs">
+    <link rel="alternate" hreflang="x-default" href="https://exemple.com/projet-arduino-led-boutons-poussoirs">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="MODE 83">
+    <meta property="og:title" content="Projet Arduino - LED et Boutons Poussoirs (Va-et-vient)">
+    <meta property="og:description" content="LED contrôlée par deux boutons poussoirs : schéma, code Arduino, tests et anti-rebond. Présentation MODE 83 (Draguignan, Var) – depuis 1990.">
+    <meta property="og:url" content="https://exemple.com/projet-arduino-led-boutons-poussoirs">
+    <meta property="og:image" content="https://exemple.com/assets/arduino-led-boutons-1200x630.jpg">
+    <meta property="og:image:alt" content="Montage Arduino Uno avec LED et deux boutons poussoirs sur breadboard">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Projet Arduino - LED et Boutons Poussoirs (Va-et-vient)">
+    <meta name="twitter:description" content="Schéma, code, tests et anti-rebond. Par MODE 83, centre de formation numérique à Draguignan (Var) depuis 1990.">
+    <meta name="twitter:image" content="https://exemple.com/assets/arduino-led-boutons-1200x630.jpg">
+
+    <!-- Favicons (adapter les chemins si besoin) -->
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+
+    <!-- Données structurées JSON-LD (valide pour Lighthouse) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Projet Arduino - LED et Boutons Poussoirs (Va-et-vient)",
+      "url": "https://exemple.com/projet-arduino-led-boutons-poussoirs",
+      "inLanguage": "fr-FR",
+      "description": "Présentation interactive : LED contrôlée par deux boutons poussoirs (va-et-vient) avec schéma, code Arduino, tests, anti-rebond et améliorations.",
+      "author": { "@type": "Person", "name": "Jean-Claude Lugo" },
+      "publisher": {
+        "@type": "EducationalOrganization",
+        "name": "MODE 83",
+        "url": "https://exemple.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Draguignan",
+          "addressRegion": "Var",
+          "addressCountry": "FR"
+        },
+        "foundingDate": "1990"
+      }
+    }
+    </script>
+    <title>Schéma de branchement Arduino - Va-et-vient</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c5282 0%, #2d3748 100%);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Ajout : style de la date/heure au-dessus du titre */
+        .date-time-header{
+            text-align:center;
+            font-family: 'Courier New', Courier, monospace; /* différente du reste */
+            font-weight:700;
+            color:#2d3748;
+            margin-bottom:8px;
+        }
+
+        h1 {
+            color: #2c5282;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .circuit-board {
+            width: 100%;
+            max-width: 1000px;
+            height: 600px;
+            background: #2d5016;
+            border-radius: 10px;
+            margin: 20px auto;
+            position: relative;
+            border: 3px solid #1a3009;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .arduino {
+            width: 200px;
+            height: 100px;
+            background: linear-gradient(145deg, #4a90e2, #357abd);
+            border-radius: 8px;
+            position: absolute;
+            top: 60px;
+            left: 50px;
+            border: 2px solid #2c5282;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1em;
+            flex-direction: column;
+        }
+
+        .breadboard {
+            width: 350px;
+            height: 250px;
+            background: linear-gradient(90deg, #f7fafc 0%, #edf2f7 50%, #f7fafc 100%);
+            border: 2px solid #a0aec0;
+            border-radius: 8px;
+            position: absolute;
+            top: 200px;
+            right: 80px;
+            display: grid;
+            grid-template-columns: repeat(35, 1fr);
+            grid-template-rows: repeat(12, 1fr);
+            gap: 1px;
+            padding: 5px;
+        }
+
+        .hole {
+            width: 5px;
+            height: 5px;
+            background: #4a5568;
+            border-radius: 50%;
+            margin: auto;
+        }
+
+        .button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            position: absolute;
+            border: 3px solid #2d3748;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8em;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .button-on {
+            background: linear-gradient(145deg, #48bb78, #38a169);
+            top: 250px;
+            right: 200px;
+            box-shadow: 0 4px 8px rgba(72, 187, 120, 0.4);
+        }
+
+        .button-off {
+            background: linear-gradient(145deg, #f56565, #e53e3e);
+            top: 320px;
+            right: 200px;
+            box-shadow: 0 4px 8px rgba(245, 101, 101, 0.4);
+        }
+
+        .button:active {
+            transform: scale(0.95);
+        }
+
+        .led {
+            width: 30px;
+            height: 50px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: absolute;
+            border: 3px solid #2d3748;
+            top: 380px;
+            right: 190px;
+        }
+
+        .led-off {
+            background: radial-gradient(circle, #4a5568, #2d3748);
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        }
+
+        .led-on {
+            background: radial-gradient(circle, #ffd700, #ffed4e);
+            box-shadow: 0 0 20px #ffd700, 0 0 40px #ffd700;
+            animation: glow 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 20px #ffd700, 0 0 40px #ffd700; }
+            to { box-shadow: 0 0 30px #ffd700, 0 0 60px #ffd700; }
+        }
+
+        .resistor {
+            width: 35px;
+            height: 10px;
+            background: linear-gradient(90deg, #8b4513 0%, #deb887 20%, #ff0000 25%, #ffd700 30%, #8b4513 35%, #deb887 65%, #8b4513 100%);
+            border-radius: 4px;
+            position: absolute;
+            border: 1px solid #654321;
+            top: 395px;
+            right: 250px;
+        }
+
+        .wire {
+            position: absolute;
+            border-radius: 2px;
+            z-index: 10;
+        }
+
+        .wire-green { background: #48bb78; height: 4px; }
+        .wire-red { background: #f56565; height: 4px; }
+        .wire-black { background: #2d3748; height: 4px; }
+        .wire-yellow { background: #ecc94b; height: 4px; }
+
+        .pin-label {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: bold;
+            color: #2d3748;
+            border: 1px solid #cbd5e0;
+        }
+
+        .connection-point {
+            width: 8px;
+            height: 8px;
+            background: #e53e3e;
+            border-radius: 50%;
+            position: absolute;
+            border: 2px solid #2d3748;
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, #f7fafc, #edf2f7);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #2c5282;
+        }
+
+        .step {
+            background: white;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #48bb78;
+        }
+
+        .component-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .component {
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+            text-align: center;
+        }
+
+        .component h3 {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .warning {
+            background: linear-gradient(135deg, #fed7d7, #feb2b2);
+            border: 2px solid #fc8181;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #742a2a;
+        }
+
+        .warning h3 {
+            color: #c53030;
+            margin-top: 0;
+        }
+
+        .code-reference {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+
+        .logic-diagram {
+            background: linear-gradient(135deg, #e6fffa, #b2f5ea);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #4fd1c7;
+        }
+
+        .logic-step {
+            background: white;
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #38b2ac;
+            font-weight: bold;
+        }
+
+        .interactive-demo {
+            background: linear-gradient(135deg, #f0fff4, #c6f6d5);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            border: 2px solid #9ae6b4;
+        }
+
+        .demo-button {
+            background: linear-gradient(145deg, #4299e1, #3182ce);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .demo-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(66, 153, 225, 0.4);
+        }
+
+        .demo-button.on {
+            background: linear-gradient(145deg, #48bb78, #38a169);
+        }
+
+        .demo-button.off {
+            background: linear-gradient(145deg, #f56565, #e53e3e);
+        }
+
+        #demoStatus {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 8px;
+            background: white;
+            border: 2px solid #cbd5e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- AJOUT : date/heure FR au-dessus du titre -->
+        <div id="dateHeureFR" class="date-time-header" aria-live="polite"></div>
+
+        <h1>🔧 Schéma de branchement Arduino - Système Va-et-vient</h1>
+        
+        <div class="circuit-board">
+            <!-- Arduino Uno -->
+            <div class="arduino">
+                <div>Arduino Uno R3</div>
+                <small>Microcontrôleur</small>
+            </div>
+            
+            <!-- Breadboard avec trous -->
+            <div class="breadboard">
+                <script>
+                    for(let i = 0; i < 420; i++) {
+                        document.write('<div class="hole"></div>');
+                    }
+                </script>
+            </div>
+            
+            <!-- Boutons -->
+            <div class="button button-on" onclick="simulateButton('on')">ON</div>
+            <div class="button button-off" onclick="simulateButton('off')">OFF</div>
+            
+            <!-- LED -->
+            <div class="led led-off" id="demoLED"></div>
+            
+            <!-- Résistance (pour LED externe) -->
+            <div class="resistor"></div>
+            
+            <!-- Points de connexion -->
+            <div class="connection-point" style="top: 270px; right: 240px;"></div>
+            <div class="connection-point" style="top: 340px; right: 240px;"></div>
+            <div class="connection-point" style="top: 410px; right: 240px;"></div>
+            
+            <!-- Fils de connexion -->
+            <div class="wire wire-green" style="width: 180px; top: 90px; left: 250px;"></div>
+            <div class="wire wire-red" style="width: 160px; top: 110px; left: 250px;"></div>
+            <div class="wire wire-yellow" style="width: 200px; top: 130px; left: 250px;"></div>
+            <div class="wire wire-black" style="width: 220px; top: 150px; left: 250px;"></div>
+            
+            <!-- Étiquettes des connexions -->
+            <div class="pin-label" style="top: 40px; left: 70px;">Pin 4 (INPUT_PULLUP)</div>
+            <div class="pin-label" style="top: 55px; left: 120px;">Pin 2 (INPUT_PULLUP)</div>
+            <div class="pin-label" style="top: 170px; left: 70px;">Pin 10 (OUTPUT)</div>
+            <div class="pin-label" style="top: 185px; left: 120px;">GND (Masse)</div>
+            
+            <div class="pin-label" style="top: 225px; right: 180px;">Bouton ON</div>
+            <div class="pin-label" style="top: 295px; right: 180px;">Bouton OFF</div>
+            <div class="pin-label" style="top: 360px; right: 170px;">LED</div>
+            <div class="pin-label" style="top: 375px; right: 230px;">220Ω</div>
+        </div>
+
+        <div class="interactive-demo">
+            <h2>🎮 Simulation interactive du va-et-vient</h2>
+            <p>Cliquez sur les boutons pour tester le comportement :</p>
+            <button class="demo-button on" onclick="testVaEtVient('on')">🟢 Bouton ON</button>
+            <button class="demo-button off" onclick="testVaEtVient('off')">🔴 Bouton OFF</button>
+            <div id="demoStatus">💡 État LED: ÉTEINTE | Prêt pour test</div>
+        </div>
+
+        <div class="logic-diagram">
+            <h3>🧠 Logique du va-et-vient</h3>
+            <div class="logic-step">1️⃣ Lecture des boutons (INPUT_PULLUP inversé)</div>
+            <div class="logic-step">2️⃣ Bouton ON pressé + LED éteinte → Allumer LED</div>
+            <div class="logic-step">3️⃣ Bouton OFF pressé + LED allumée → Éteindre LED</div>
+            <div class="logic-step">4️⃣ Pas d'action si état déjà correct</div>
+            <div class="logic-step">5️⃣ Anti-rebond : délai de 50ms entre actions</div>
+        </div>
+
+        <div class="instructions">
+            <h2>📋 Instructions de montage détaillées</h2>
+            
+            <div class="step">
+                <h3>🔌 Étape 1: Préparation sécurisée</h3>
+                <p><strong>OBLIGATOIRE:</strong> Débranchez l'Arduino avant tout branchement !</p>
+                <p>• Préparez la breadboard et les composants</p>
+                <p>• Vérifiez l'état des boutons (test de continuité)</p>
+                <div class="code-reference">⚠️ Sécurité: Montage hors tension uniquement</div>
+            </div>
+            
+            <div class="step">
+                <h3>🔘 Étape 2: Bouton ON (Broche 4)</h3>
+                <p>1. Placez le bouton poussoir sur la breadboard</p>
+                <p>2. <strong>Terminal 1</strong> → Broche 4 Arduino (fil vert)</p>
+                <p>3. <strong>Terminal 2</strong> → Rail de masse breadboard</p>
+                <p>4. Vérifiez les connexions (pas de court-circuit)</p>
+                <div class="code-reference">Pin 4 ← Bouton ON → GND (logique INPUT_PULLUP)</div>
+            </div>
+            
+            <div class="step">
+                <h3>🔘 Étape 3: Bouton OFF (Broche 2)</h3>
+                <p>1. Placez le second bouton sur la breadboard</p>
+                <p>2. <strong>Terminal 1</strong> → Broche 2 Arduino (fil rouge)</p>
+                <p>3. <strong>Terminal 2</strong> → Rail de masse breadboard</p>
+                <p>4. Double-vérifiez la polarité et les connexions</p>
+                <div class="code-reference">Pin 2 ← Bouton OFF → GND (logique INPUT_PULLUP)</div>
+            </div>
+            
+            <div class="step">
+                <h3>💡 Étape 4B: LED externe (option avancée)</h3>
+                <p>1. Insérez la LED sur la breadboard</p>
+                <p>2. <strong>Anode (+)</strong> : patte longue → via résistance 220Ω → Broche 10</p>
+                <p>3. <strong>Cathode (-)</strong> : patte courte → Rail de masse</p>
+                <p>4. Vérifiez impérativement la polarité !</p>
+                <div class="code-reference">Pin 10 → Résistance 220Ω → LED (+) → LED (-) → GND</div>
+            </div>
+            
+            <div class="step">
+                <h3>⚡ Étape 5: Masse commune</h3>
+                <p>1. Connectez le rail de masse de la breadboard</p>
+                <p>2. <strong>GND Arduino</strong> → Rail de masse breadboard (fil noir)</p>
+                <p>3. Tous les éléments négatifs doivent être reliés à ce rail</p>
+                <p>4. Vérifiez la continuité avec un multimètre si possible</p>
+                <div class="code-reference">GND Arduino = Bouton ON (-) = Bouton OFF (-) = LED (-)</div>
+            </div>
+        </div>
+
+        <div class="component-list">
+            <div class="component">
+                <h3>🔧 Arduino Uno R3</h3>
+                <p><strong>Broches utilisées :</strong></p>
+                <p>• Pin 4 (INPUT_PULLUP) → Bouton ON</p>
+                <p>• Pin 2 (INPUT_PULLUP) → Bouton OFF</p>
+                <p>• Pin 10 (OUTPUT) → LED</p>
+                <p>• GND → Masse commune</p>
+                <p><strong>Pull-up interne :</strong> ~20-50kΩ</p>
+            </div>
+            
+            <div class="component">
+                <h3>🔘 Boutons poussoirs</h3>
+                <p><strong>Type :</strong> Momentané (NO - Normally Open)</p>
+                <p><strong>Logique :</strong></p>
+                <p>• Non pressé : HIGH (5V)</p>
+                <p>• Pressé : LOW (0V via GND)</p>
+                <p><strong>Anti-rebond :</strong> 5-50ms naturel</p>
+                <p><strong>Durée de vie :</strong> 1M+ cycles</p>
+            </div>
+            
+            <div class="component">
+                <h3>💡 LED (optionnelle)</h3>
+                <p><strong>Option 1 :</strong> LED intégrée Pin 10</p>
+                <p>• Pas de composant externe</p>
+                <p>• Résistance intégrée</p>
+                <p><strong>Option 2 :</strong> LED externe</p>
+                <p>• Tension : ~2V, Courant : ~20mA</p>
+                <p>• Résistance 220Ω obligatoire</p>
+            </div>
+            
+            <div class="component">
+                <h3>⚡ Breadboard</h3>
+                <p><strong>Connexions :</strong></p>
+                <p>• Rails d'alimentation (+5V / GND)</p>
+                <p>• Lignes horizontales connectées</p>
+                <p>• Séparation centrale</p>
+                <p><strong>Capacité :</strong> 400-830 points</p>
+            </div>
+        </div>
+
+        <div class="warning">
+            <h3>⚠️ Points critiques de sécurité</h3>
+            <ul>
+                <li><strong>INPUT_PULLUP :</strong> Logique inversée (LOW = pressé)</li>
+                <li><strong>Résistance LED :</strong> 220Ω minimum si LED externe</li>
+                <li><strong>Polarité LED :</strong> Anode (+) = patte longue</li>
+                <li><strong>GND commun :</strong> Tous les négatifs reliés</li>
+                <li><strong>Court-circuit :</strong> Éviter +5V direct vers GND</li>
+                <li><strong>Montage hors tension :</strong> Arduino débranché</li>
+            </ul>
+        </div>
+
+        <div class="instructions">
+            <h2>🎯 Tests et validation du système</h2>
+            
+            <div class="step">
+                <h3>✅ Checklist pré-test</h3>
+                <p>□ Bouton ON connecté entre Pin 4 et GND</p>
+                <p>□ Bouton OFF connecté entre Pin 2 et GND</p>
+                <p>□ LED branchée correctement (polarité)</p>
+                <p>□ Résistance 220Ω en série avec LED externe</p>
+                <p>□ Masse commune pour tous les composants</p>
+                <p>□ Pas de court-circuit visible</p>
+                <p>□ Connexions bien enfoncées dans breadboard</p>
+            </div>
+            
+            <div class="step">
+                <h3>🚀 Première mise sous tension</h3>
+                <p>1. <strong>Branchez l'USB :</strong> Arduino s'allume</p>
+                <p>2. <strong>Téléversez le code :</strong> Compilation réussie</p>
+                <p>3. <strong>Ouvrez le moniteur série :</strong> 9600 bauds</p>
+                <p>4. <strong>Observez l'initialisation :</strong> 3 clignotements</p>
+                <p>5. <strong>Testez les boutons :</strong> Messages série</p>
+                <div class="code-reference">Résultat attendu : Bouton ON allume, Bouton OFF éteint</div>
+            </div>
+            
+            <div class="step">
+                <h3>🔧 Tests de comportement</h3>
+                <p><strong>Test 1 :</strong> LED éteinte → Bouton ON → LED allumée ✅</p>
+                <p><strong>Test 2 :</strong> LED allumée → Bouton ON → Pas d'action ✅</p>
+                <p><strong>Test 3 :</strong> LED allumée → Bouton OFF → LED éteinte ✅</p>
+                <p><strong>Test 4 :</strong> LED éteinte → Bouton OFF → Pas d'action ✅</p>
+                <p><strong>Test 5 :</strong> Appuis rapides → Anti-rebond fonctionnel ✅</p>
+            </div>
+        </div>
+
+        <div class="logic-diagram">
+            <h3>📊 Tableau de vérité du système</h3>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                <tr style="background: #2c5282; color: white;">
+                    <th style="padding: 10px; border: 1px solid #ddd;">État LED</th>
+                    <th style="padding: 10px; border: 1px solid #ddd;">Bouton ON</th>
+                    <th style="padding: 10px; border: 1px solid #ddd;">Bouton OFF</th>
+                    <th style="padding: 10px; border: 1px solid #ddd;">Action</th>
+                    <th style="padding: 10px; border: 1px solid #ddd;">Nouvel état</th>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; border: 1px solid #ddd;">ÉTEINTE</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">Pressé</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">-</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">🟢 ALLUMER</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">ALLUMÉE</td>
+                </tr>
+                <tr style="background: #f7fafc;">
+                    <td style="padding: 8px; border: 1px solid #ddd;">ÉTEINTE</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">-</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">Pressé</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">❌ AUCUNE</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">ÉTEINTE</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; border: 1px solid #ddd;">ALLUMÉE</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">Pressé</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">-</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">❌ AUCUNE</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">ALLUMÉE</td>
+                </tr>
+                <tr style="background: #f7fafc;">
+                    <td style="padding: 8px; border: 1px solid #ddd;">ALLUMÉE</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">-</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">Pressé</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">🔴 ÉTEINDRE</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">ÉTEINTE</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="instructions">
+            <h2>🚀 Améliorations et extensions</h2>
+            
+            <div class="step">
+                <h3>🎛️ Version avec potentiomètre</h3>
+                <p>• Ajouter un potentiomètre sur A0</p>
+                <p>• Contrôler la luminosité LED via PWM</p>
+                <p>• Lecture analogique pour réglage intensité</p>
+                <div class="code-reference">int brightness = analogRead(A0) / 4; // 0-255</div>
+            </div>
+            
+            <div class="step">
+                <h3>🌈 Version avec LED RGB</h3>
+                <p>• Remplacer LED simple par LED RGB</p>
+                <p>• Bouton ON → Vert, Bouton OFF → Rouge</p>
+                <p>• États intermédiaires en couleurs mélangées</p>
+                <div class="code-reference">analogWrite(RED_PIN, 255); // Couleur rouge</div>
+            </div>
+            
+            <div class="step">
+                <h3>📱 Version avec communication série</h3>
+                <p>• Commandes via moniteur série</p>
+                <p>• Statistiques détaillées d'utilisation</p>
+                <p>• Diagnostic en temps réel</p>
+                <div class="code-reference">if(Serial.available()) { // Commande série }</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ledState = false;
+        let onPresses = 0;
+        let offPresses = 0;
+
+        function simulateButton(type) {
+            const button = document.querySelector(`.button-${type}`);
+            button.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                button.style.transform = 'scale(1)';
+            }, 150);
+        }
+
+        function testVaEtVient(action) {
+            const led = document.getElementById('demoLED');
+            const status = document.getElementById('demoStatus');
+            
+            if (action === 'on' && !ledState) {
+                ledState = true;
+                onPresses++;
+                led.className = 'led led-on';
+                status.innerHTML = `💡 État LED: <span style="color: #d69e2e;">ALLUMÉE</span> | Allumages: ${onPresses} | Extinctions: ${offPresses}`;
+                status.style.background = '#fefcbf';
+                status.style.borderColor = '#d69e2e';
+            } else if (action === 'on' && ledState) {
+                status.innerHTML = `ℹ️ LED déjà allumée - Pas d'action | Allumages: ${onPresses} | Extinctions: ${offPresses}`;
+                status.style.background = '#e6fffa';
+                status.style.borderColor = '#4fd1c7';
+            } else if (action === 'off' && ledState) {
+                ledState = false;
+                offPresses++;
+                led.className = 'led led-off';
+                status.innerHTML = `💡 État LED: <span style="color: #718096;">ÉTEINTE</span> | Allumages: ${onPresses} | Extinctions: ${offPresses}`;
+                status.style.background = '#f7fafc';
+                status.style.borderColor = '#cbd5e0';
+            } else if (action === 'off' && !ledState) {
+                status.innerHTML = `ℹ️ LED déjà éteinte - Pas d'action | Allumages: ${onPresses} | Extinctions: ${offPresses}`;
+                status.style.background = '#e6fffa';
+                status.style.borderColor = '#4fd1c7';
+            }
+            
+            // Animation du bouton pressé
+            simulateButton(action);
+        }
+
+        // Initialisation de la démo
+        document.addEventListener('DOMContentLoaded', function() {
+            const status = document.getElementById('demoStatus');
+            status.innerHTML = '💡 État LED: ÉTEINTE | Prêt pour test | Cliquez sur les boutons !';
+        });
+
+        // Animation automatique pour démonstration (optionnelle)
+        function demoAutomatique() {
+            setTimeout(() => testVaEtVient('on'), 2000);
+            setTimeout(() => testVaEtVient('off'), 4000);
+            setTimeout(() => testVaEtVient('on'), 6000);
+            setTimeout(() => testVaEtVient('off'), 8000);
+        }
+
+        // Fonction de reset de la démo
+        function resetDemo() {
+            ledState = false;
+            onPresses = 0;
+            offPresses = 0;
+            document.getElementById('demoLED').className = 'led led-off';
+            const status = document.getElementById('demoStatus');
+            status.innerHTML = '💡 État LED: ÉTEINTE | Démo remise à zéro | Prêt !';
+            status.style.background = '#f7fafc';
+            status.style.borderColor = '#cbd5e0';
+        }
+
+        // Ajout du bouton de reset (optionnel)
+        document.addEventListener('DOMContentLoaded', function() {
+            const demoDiv = document.querySelector('.interactive-demo');
+            const resetButton = document.createElement('button');
+            resetButton.className = 'demo-button';
+            resetButton.style.background = 'linear-gradient(145deg, #718096, #4a5568)';
+            resetButton.innerHTML = '🔄 Reset';
+            resetButton.onclick = resetDemo;
+            demoDiv.appendChild(resetButton);
+        });
+
+        // Effet de survol pour les composants du circuit
+        document.addEventListener('DOMContentLoaded', function() {
+            const components = document.querySelectorAll('.button, .led, .resistor');
+            components.forEach(component => {
+                component.addEventListener('mouseenter', function() {
+                    this.style.filter = 'brightness(1.2)';
+                    this.style.transform = 'scale(1.05)';
+                });
+                component.addEventListener('mouseleave', function() {
+                    this.style.filter = 'brightness(1)';
+                    this.style.transform = 'scale(1)';
+                });
+            });
+        });
+
+        // Fonction d'aide contextuelle
+        function showHelp() {
+            alert(`🔧 AIDE SYSTÈME VA-ET-VIENT
+
+📋 PRINCIPE:
+• Bouton ON: Allume la LED si éteinte
+• Bouton OFF: Éteint la LED si allumée
+• Pas d'action si état déjà correct
+
+🔌 BRANCHEMENT:
+• Pin 2 ← Bouton ON → GND
+• Pin 3 ← Bouton OFF → GND  
+• Pin 13 → LED (+ résistance si externe)
+
+⚡ SÉCURITÉ:
+• INPUT_PULLUP: logique inversée
+• Anti-rebond: 50ms minimum
+• Montage hors tension obligatoire
+
+🎯 TEST:
+1. Vérifiez les connexions
+2. Téléversez le code Arduino
+3. Ouvrez le moniteur série (9600 bauds)
+4. Testez les boutons séquentiellement`);
+        }
+
+        // Raccourci clavier pour l'aide (touche H)
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'h' || event.key === 'H') {
+                showHelp();
+            }
+        });
+
+        // (Bloc répété présent dans le code d'origine — conservé)
+        document.addEventListener('DOMContentLoaded', function() {
+            const status = document.getElementById('demoStatus');
+            status.innerHTML = '💡 État LED: ÉTEINTE | Prêt pour test | Cliquez sur les boutons !';
+        });
+
+        function demoAutomatique() {
+            setTimeout(() => testVaEtVient('on'), 2000);
+            setTimeout(() => testVaEtVient('off'), 4000);
+            setTimeout(() => testVaEtVient('on'), 6000);
+            setTimeout(() => testVaEtVient('off'), 8000);
+        }
+
+        function resetDemo() {
+            ledState = false;
+            onPresses = 0;
+            offPresses = 0;
+            document.getElementById('demoLED').className = 'led led-off';
+            const status = document.getElementById('demoStatus');
+            status.innerHTML = '💡 État LED: ÉTEINTE | Démo remise à zéro | Prêt !';
+            status.style.background = '#f7fafc';
+            status.style.borderColor = '#cbd5e0';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const demoDiv = document.querySelector('.interactive-demo');
+            const resetButton = document.createElement('button');
+            resetButton.className = 'demo-button';
+            resetButton.style.background = 'linear-gradient(145deg, #718096, #4a5568)';
+            resetButton.innerHTML = '🔄 Reset';
+            resetButton.onclick = resetDemo;
+            demoDiv.appendChild(resetButton);
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const components = document.querySelectorAll('.button, .led, .resistor');
+            components.forEach(component => {
+                component.addEventListener('mouseenter', function() {
+                    this.style.filter = 'brightness(1.2)';
+                    this.style.transform = 'scale(1.05)';
+                });
+                component.addEventListener('mouseleave', function() {
+                    this.style.filter = 'brightness(1)';
+                    this.style.transform = 'scale(1)';
+                });
+            });
+        });
+
+        function showHelp() {
+            alert(`🔧 AIDE SYSTÈME VA-ET-VIENT
+
+📋 PRINCIPE:
+• Bouton ON: Allume la LED si éteinte
+• Bouton OFF: Éteint la LED si allumée
+• Pas d'action si état déjà correct
+
+🔌 BRANCHEMENT:
+• Pin 2 ← Bouton ON → GND
+• Pin 3 ← Bouton OFF → GND  
+• Pin 13 → LED (+ résistance si externe)
+
+⚡ SÉCURITÉ:
+• INPUT_PULLUP: logique inversée
+• Anti-rebond: 50ms minimum
+• Montage hors tension obligatoire
+
+🎯 TEST:
+1. Vérifiez les connexions
+2. Téléversez le code Arduino
+3. Ouvrez le moniteur série (9600 bauds)
+4. Testez les boutons séquentiellement`);
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'h' || event.key === 'H') {
+                showHelp();
+            }
+        });
+
+        console.log("🔧 Schéma Arduino Va-et-vient chargé");
+        console.log("💡 Appuyez sur 'H' pour l'aide");
+        console.log("🎮 Simulation interactive prête");
+
+        /* AJOUT : fonction de date/heure FR (mise à jour chaque seconde) */
+        function updateDateHeureFR(){
+            const target = document.getElementById('dateHeureFR');
+            if(!target) return;
+            const now = new Date();
+            const fmt = new Intl.DateTimeFormat('fr-FR',{
+                weekday:'long',
+                year:'numeric',
+                month:'long',
+                day:'numeric',
+                hour:'2-digit',
+                minute:'2-digit',
+                second:'2-digit'
+            });
+            target.textContent = fmt.format(now);
+        }
+        updateDateHeureFR();
+        setInterval(updateDateHeureFR, 1000);
+        /* FIN AJOUT */
+    </script>
+</body>
+
